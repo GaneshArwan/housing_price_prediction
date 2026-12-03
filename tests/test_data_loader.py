@@ -1,8 +1,7 @@
-import pytest
-import pandas as pd
-import numpy as np
 import os
-from unittest.mock import patch
+import numpy as np
+import pandas as pd
+import pytest
 from src.data_loader import fetch_ames_housing_data, preprocess_data
 
 
@@ -13,7 +12,7 @@ def _make_sample_df():
         "Id": [1, 2, 3],
         "PID": [100, 200, 300],
         "Lot_Area": [8000, 9500, 11000],
-        "Overall_Qual": [5, 7, 6],
+        "Overall_Qual": ["Average", "Good", "Above_Average"],
         "Gr_Liv_Area": [1200, 1500, 1800],
         "Alley": [np.nan, np.nan, np.nan],
         "PoolQC": [np.nan, np.nan, np.nan],
@@ -51,3 +50,10 @@ def test_preprocess_no_nans():
     df = _make_sample_df()
     processed = preprocess_data(df)
     assert processed.isnull().sum().sum() == 0, "No missing values after preprocessing."
+
+
+def test_preprocess_ordinal_encoding():
+    df = _make_sample_df()
+    processed = preprocess_data(df)
+    assert "Overall_Qual" in processed.columns
+    assert processed["Overall_Qual"].tolist() == [5.0, 7.0, 6.0]

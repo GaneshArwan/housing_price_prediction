@@ -6,6 +6,9 @@ class ModelConfig(BaseModel):
     test_size: float = Field(default=0.2, description="Test split ratio", ge=0.0, le=1.0)
     rf_n_estimators: int = Field(default=100, description="Number of trees in Random Forest", gt=0)
     rf_max_depth: int | None = Field(default=None, description="Maximum depth of the trees")
+    hgb_max_iter: int = Field(default=300, description="Boosting iterations for HistGradientBoosting", gt=0)
+    hgb_learning_rate: float = Field(default=0.05, description="Learning rate for HistGradientBoosting", gt=0.0)
+    hgb_max_depth: int | None = Field(default=5, description="Maximum tree depth for HistGradientBoosting")
 
 class PathConfig(BaseModel):
     data_dir: str = Field(default="data", description="Directory to store dataset")

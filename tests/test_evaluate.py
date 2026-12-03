@@ -7,11 +7,12 @@ from src.train import train_models
 
 @pytest.fixture(scope="module", autouse=True)
 def _ensure_artifacts():
+    hgb_path = os.path.join(config.paths.model_dir, "hist_gradient_boosting.joblib")
     rf_path = os.path.join(config.paths.model_dir, "random_forest.joblib")
     lr_path = os.path.join(config.paths.model_dir, "linear_regression.joblib")
     x_test_path = os.path.join(config.paths.data_dir, "X_test.csv")
-    if not (os.path.exists(rf_path) and os.path.exists(lr_path) and os.path.exists(x_test_path)):
-        train_models()
+    if not (os.path.exists(hgb_path) and os.path.exists(rf_path) and os.path.exists(lr_path) and os.path.exists(x_test_path)):
+        train_models(run_cv=False, log_mlflow=False)
 
 
 def test_reports_dir_exists():
@@ -37,10 +38,11 @@ def test_compute_report_metrics_accuracy():
     assert m["n_test"] == 586
     assert m["n_standard_test"] + m["n_luxury_test"] == 586
     assert 0.8 < m["lr"]["r2"] < 1.0
-    assert 0.8 < m["rf"]["r2"] < 1.0
-    assert m["rf"]["rmse"] < m["lr"]["rmse"]
-    assert m["top_corrs"][0][0] == "Gr_Liv_Area"
-    assert m["top_rf_imp"][0][0] == "Garage_Cars"
+    assert 0.9 < m["rf"]["r2"] < 1.0
+    assert 0.9 < m["hgb"]["r2"] < 1.0
+    assert m["hgb"]["rmse"] < m["rf"]["rmse"] < m["lr"]["rmse"]
+    assert m["top_corrs"][0][0] == "Overall_Qual"
+    assert m["top_perm"][0][0] == "Overall_Qual"
 
 
 def test_generate_report_creates_nonempty_pdf():
