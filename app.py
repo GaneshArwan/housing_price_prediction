@@ -235,7 +235,7 @@ if page == "Predict":
         for col in raw_df.columns:
             if col in ("Sale_Price", "SalePrice"):
                 continue
-            if raw_df[col].dtype == "object":
+            if not pd.api.types.is_numeric_dtype(raw_df[col]):
                 input_row[col] = raw_df[col].mode()[0]
             else:
                 input_row[col] = raw_df[col].median()
